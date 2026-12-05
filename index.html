@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>IASU ACCOUNTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f8fafc;--bd:#e2e8f0;--tx:#0f172a;--mut:#64748b;--soft:#94a3b8;--teal:#0f766e;--pos:#059669;--neg:#e11d48}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;font-size:14px;background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+ul{list-style:none}
+[data-lucide]{width:16px;height:16px;stroke-width:2}
+.hidden{display:none!important}
+body.locked .hdr,body.locked .wrap,body.locked .nav{display:none}
+/* header */
+.hdr{position:sticky;top:0;z-index:30;background:#020617f2;backdrop-filter:blur(8px);color:#fff;border-bottom:1px solid #ffffff1a;padding-top:env(safe-area-inset-top)}
+.hdr-in{max-width:768px;margin:0 auto;padding:0 12px;height:50px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.04em;font-size:14px;white-space:nowrap}
+.logo{width:28px;height:28px;border-radius:10px;background:linear-gradient(135deg,#2dd4bf,#059669);display:flex;align-items:center;justify-content:center;flex:none}
+.logo [data-lucide]{width:15px;height:15px}
+.hr{display:flex;align-items:center;gap:8px}
+.badge{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;background:#10b9811f;color:#6ee7b7;border:1px solid #34d3993a;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.acct{width:32px;height:32px;border-radius:50%;background:#ffffff1f;display:flex;align-items:center;justify-content:center;transition:.15s}
+.acct:active{background:#ffffff40}
+.dot{width:7px;height:7px;border-radius:50%;background:#f59e0b}.dot.ok{background:#34d399}.dot.bad{background:#f43f5e}.dot.load{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+/* layout */
+.wrap{max-width:768px;margin:0 auto;padding:12px}
+.page{display:flex;flex-direction:column;gap:12px;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.g2,.g3{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.cols{display:grid;gap:12px}
+@media(min-width:640px){.cols{grid-template-columns:1fr 1fr}}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1;min-width:0}
+/* cards */
+.card{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:12px;box-shadow:0 1px 2px #0f172a0a,0 3px 10px -6px #0f172a14;display:flex;flex-direction:column;gap:8px}
+.card.plain{gap:0}
+.card.sm{padding:10px 12px;gap:2px}
+button.card{text-align:left;width:100%}
+.h2{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:7px}.h2 [data-lucide]{color:var(--teal)}
+.h3{font-weight:700;font-size:13px;margin-bottom:2px}
+.lbl{font-size:10.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;display:block}
+.hero{border-radius:20px;padding:16px;color:#fff;background:linear-gradient(135deg,#0f172a,#134e4a 55%,#047857);box-shadow:0 8px 20px -10px #0f172a80}
+.hero .cap{font-size:11px;font-weight:600;color:#99f6e4cc;text-transform:uppercase;letter-spacing:.06em}
+.hero .big{font-size:28px;font-weight:800;margin:2px 0 12px}
+.hbox{background:#ffffff1a;border-radius:12px;padding:9px 11px}
+.hbox p:first-child{display:flex;align-items:center;gap:4px;font-size:10.5px}.hbox [data-lucide]{width:13px;height:13px}
+.hbox p:last-child{font-weight:700;margin-top:1px;font-size:14px}
+.mod-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-weight:700;font-size:13.5px}
+.mod-ico,.ico{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.tone-teal{background:#f0fdfa;color:#0f766e}.tone-indigo{background:#eef2ff;color:#4338ca}.tone-amber{background:#fffbeb;color:#b45309}
+.ico.in{background:#ecfdf5;color:var(--pos)}.ico.out{background:#fff1f2;color:var(--neg)}.ico.bt{background:#f0fdfa;color:#0f766e;font-weight:800;font-size:13px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.teal{color:var(--teal)}.indigo{color:#4f46e5}.mut{color:var(--soft)}
+.sec-title{font-weight:700;font-size:13px;padding:0 2px 6px}
+.stat .v{font-size:16px;font-weight:800;margin-top:1px}
+.stat .l{display:flex;align-items:center;gap:5px;color:var(--soft)}.stat .l [data-lucide]{width:13px;height:13px}
+.sbox{border-radius:12px;padding:8px;text-align:center}
+.sbox p:first-child{font-size:10.5px;font-weight:600}.sbox p:last-child{font-size:13px;font-weight:800}
+.sbox.g{background:#ecfdf5;color:#047857}.sbox.r{background:#fff1f2;color:#be123c}.sbox.b{background:#f0f9ff;color:#0369a1}
+.chart{height:190px;position:relative}.chart.sm{height:180px}
+.empty{text-align:center;font-size:13px;color:var(--soft);padding:14px 0}
+/* lists */
+.list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #f1f5f9}
+.list li:first-child{border-top:0}
+.t1{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t1 span{font-weight:400;color:var(--soft)}
+.t2{font-size:10.5px;color:var(--soft)}
+.amt{font-weight:700;font-size:13px;white-space:nowrap}
+/* form */
+.inp{width:100%;min-width:0;border:1px solid var(--bd);border-radius:11px;padding:8px 11px;font:inherit;font-size:16px;line-height:1.3;background:#f8fafc;outline:none;transition:.15s;color:var(--tx)}
+.inp:focus{background:#fff;border-color:#0d9488;box-shadow:0 0 0 3px #0d948822}
+.fld{display:flex;flex-direction:column;gap:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--teal);color:#fff;border-radius:11px;padding:9px 14px;font-weight:700;font-size:13px;transition:.15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.6}
+.btn.dark{background:#0f172a}.btn.full{width:100%}.btn.ghost{background:#fff1f2;color:#be123c}
+.ibtn{padding:5px;border-radius:8px;color:var(--soft);display:flex}.ibtn:hover{background:#f1f5f9;color:var(--tx)}
+.pw{position:relative}.pw .inp{padding-right:40px}.pw .ibtn{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
+/* nav */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fffffff2;backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+.nav-in{max-width:768px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:4px 0}
+.tab{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;font-weight:600;color:var(--soft);transition:.15s}
+.tab .pill{padding:3px 16px;border-radius:99px;display:flex;transition:.2s}
+.tab.active{color:var(--teal)}.tab.active .pill{background:#ccfbf1}
+/* toast, banner */
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;max-width:90%;padding:9px 14px;border-radius:12px;font-size:12.5px;font-weight:600;color:#fff;background:#0f172a;box-shadow:0 8px 24px #0f172a40;animation:fade .2s;text-align:center}
+.toast.err{background:#be123c}.toast.ok{background:#047857}
+.banner{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:600;margin-bottom:12px}
+/* auth + modal */
+.auth{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 10%,#134e4a,#0b1220 60%)}
+body.locked .auth{display:flex}
+.auth-card{width:100%;max-width:360px;background:#fff;border-radius:22px;padding:22px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px -10px #000a}
+.auth-logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#2dd4bf,#059669);display:flex;align-items:center;justify-content:center;color:#fff;margin:0 auto}
+.auth-logo [data-lucide]{width:22px;height:22px}
+.auth h1{text-align:center;font-size:18px;font-weight:800;letter-spacing:.03em}
+.auth .sub{text-align:center;font-size:12px;color:var(--mut);margin-top:-6px}
+.hint{background:#f0fdfa;border:1px dashed #5eead4;color:#0f766e;border-radius:12px;padding:8px 10px;font-size:12px;text-align:center}
+.hint b{font-weight:800}
+.msg{font-size:12px;font-weight:600;text-align:center}.msg.err{color:var(--neg)}.msg.ok{color:var(--pos)}
+.modal{position:fixed;inset:0;z-index:70;background:#020617a6;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:420px;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:92vh;overflow:auto;animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:640px){.modal{align-items:center}.sheet{border-radius:20px}}
+/* sizing: Dashboard spacious, other pages medium */
+#page-dash{gap:16px}
+#page-dash .card{padding:16px;border-radius:20px;gap:12px}
+#page-dash .card.plain{gap:0}
+#page-dash .hero{padding:20px;border-radius:24px}
+#page-dash .hero .cap{font-size:12px}
+#page-dash .hero .big{font-size:32px;margin:4px 0 16px}
+#page-dash .g2,#page-dash .g3{gap:12px}
+#page-dash .hbox{padding:12px;border-radius:16px}
+#page-dash .hbox p:first-child{font-size:11.5px}
+#page-dash .hbox p:last-child{font-size:16px;margin-top:2px}
+#page-dash .sec-title{font-size:14px;padding:0 4px 8px}
+#page-dash #d-mods{gap:12px!important}
+#page-dash .mod-head{font-size:14.5px;margin-bottom:10px;gap:10px}
+#page-dash .mod-ico,#page-dash .ico{width:38px;height:38px;border-radius:12px}
+#page-dash .lbl{font-size:11px}
+#page-dash .amt{font-size:15px}
+#page-dash .h3{font-size:14.5px;margin-bottom:6px}
+#page-dash .list li{padding:11px 0;gap:12px}
+#page-dash .t1{font-size:14px}
+#page-dash .t2{font-size:11.5px}
+#page-dash .chart{height:230px}
+#page-dash .empty{font-size:14px;padding:20px 0}
+.page:not(#page-dash){gap:14px}
+.page:not(#page-dash) .card{padding:14px;border-radius:18px;gap:10px}
+.page:not(#page-dash) .card.sm{padding:12px 14px;gap:3px}
+.page:not(#page-dash) .card.plain{gap:0}
+.page:not(#page-dash) .g2,.page:not(#page-dash) .g3{gap:10px}
+.page:not(#page-dash) .inp{padding:10px 12px;border-radius:12px;font-size:16px}
+.page:not(#page-dash) .inp::placeholder{color:#a3b0c2;font-size:14px;font-weight:400}
+.page:not(#page-dash) .btn{padding:10px 15px;font-size:14px;border-radius:12px}
+.page:not(#page-dash) .lbl{font-size:11px}
+.page:not(#page-dash) .h2{font-size:15px}
+.page:not(#page-dash) .h3{font-size:13.5px;margin-bottom:4px}
+.page:not(#page-dash) .ico{width:34px;height:34px;border-radius:11px}
+.page:not(#page-dash) .list li{padding:9px 0;gap:11px}
+.page:not(#page-dash) .t1,.page:not(#page-dash) .amt{font-size:13.5px}
+.page:not(#page-dash) .t2{font-size:11px}
+.page:not(#page-dash) .sbox{padding:9px}
+.page:not(#page-dash) .sbox p:last-child{font-size:14px}
+.page:not(#page-dash) .stat .v{font-size:17px}
+.page:not(#page-dash) .chart.sm{height:190px}
+.page:not(#page-dash) .empty{font-size:13.5px;padding:16px 0}
+</style>
+</head>
+<body class="locked">
+
+<!-- LOGIN -->
+<div class="auth">
+  <form id="loginForm" class="auth-card" autocomplete="on">
+    <div class="auth-logo"><i data-lucide="landmark"></i></div>
+    <h1>IASU ACCOUNTS</h1>
+    <p class="sub">Sign in to continue</p>
+    <div class="fld"><label class="lbl">Username</label><input id="lu" class="inp" autocomplete="username" autocapitalize="none" required></div>
+    <div class="fld"><label class="lbl">Password</label><div class="pw"><input id="lp" type="password" class="inp" autocomplete="current-password" required><button type="button" class="ibtn" data-ac="eye" aria-label="Show password"><i data-lucide="eye"></i></button></div></div>
+    <p id="lmsg" class="msg err hidden"></p>
+    <button id="loginBtn" type="submit" class="btn full">Sign In</button>
+    <p id="lhint" class="hint hidden">First run default login<br><b>admin</b> / <b>iasu123</b> — change it from the account icon after signing in</p>
+  </form>
+</div>
+
+<!-- ACCOUNT MODAL -->
+<div id="acctModal" class="modal" data-ac="bg">
+  <form id="acctForm" class="sheet" autocomplete="off">
+    <div class="row"><h2 class="h2 grow"><i data-lucide="user-round"></i>Account</h2><button type="button" class="ibtn" data-ac="close" aria-label="Close"><i data-lucide="x"></i></button></div>
+    <p class="t2">Signed in as <b id="who"></b>. Enter your current password, then choose a new username and password.</p>
+    <div class="fld"><label class="lbl">Current Password</label><input id="ap0" type="password" class="inp" autocomplete="current-password" required></div>
+    <div class="fld"><label class="lbl">New Username</label><input id="au" class="inp" autocomplete="username" autocapitalize="none" required></div>
+    <div class="g2">
+      <div class="fld"><label class="lbl">New Password</label><input id="ap1" type="password" class="inp" autocomplete="new-password" placeholder="New password"></div>
+      <div class="fld"><label class="lbl">Confirm</label><input id="ap2" type="password" class="inp" autocomplete="new-password" placeholder="Repeat"></div>
+    </div>
+    <p id="amsg" class="msg hidden"></p>
+    <button id="acctSave" type="submit" class="btn full"><i data-lucide="save"></i>Update Credentials</button>
+    <button type="button" class="btn ghost full" data-ac="logout"><i data-lucide="log-out"></i>Log Out</button>
+  </form>
+</div>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="brand"><div class="logo"><i data-lucide="landmark"></i></div>IASU ACCOUNTS</div>
+    <div class="hr">
+      <span class="badge"><span id="dot" class="dot load"></span><span id="pageTitle">Dashboard</span></span>
+      <button class="acct" data-ac="open" aria-label="Account"><i data-lucide="user-round"></i></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="banner" class="banner hidden"></div>
+
+  <!-- DASHBOARD -->
+  <section id="page-dash" class="page">
+    <div class="hero">
+      <p class="cap">Overall Net Balance</p>
+      <p id="d-net" class="big">₹0</p>
+      <div class="g2">
+        <div class="hbox"><p style="color:#a7f3d0"><i data-lucide="trending-up"></i>Total Income</p><p id="d-inc">₹0</p></div>
+        <div class="hbox"><p style="color:#fecdd3"><i data-lucide="trending-down"></i>Total Expenses</p><p id="d-exp">₹0</p></div>
+      </div>
+    </div>
+    <div><h2 class="sec-title">Module Breakdown</h2><div id="d-mods" style="display:grid;gap:8px"></div></div>
+    <div class="card"><h3 class="h3">Income vs Expense by Module</h3><div class="chart"><canvas id="dChart"></canvas></div></div>
+    <div class="card plain"><h3 class="h3">Recent Transactions</h3><ul id="d-recent" class="list"></ul></div>
+  </section>
+
+  <!-- EXPENSE TRACKER -->
+  <section id="page-tracker" class="page hidden">
+    <form id="txForm" class="card">
+      <h2 class="h2"><i data-lucide="plus-circle"></i>Add Entry</h2>
+      <div class="g2">
+        <div class="fld"><label class="lbl">Type</label><select id="txType" class="inp"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+        <div class="fld"><label class="lbl">Amount</label><input id="txAmount" type="number" step="0.01" min="0.01" placeholder="0" class="inp" required></div>
+        <div class="fld"><label class="lbl">Category</label><select id="txCat" class="inp"></select></div>
+        <div class="fld"><label class="lbl">Date</label><input id="txDate" type="date" class="inp" required></div>
+      </div>
+      <div class="row"><input id="newCat" placeholder="New category" class="inp"><button type="button" id="addCat" class="btn dark"><i data-lucide="plus"></i>Add</button></div>
+      <input id="txNote" placeholder="Note" class="inp">
+      <button class="btn full">Save</button>
+    </form>
+
+    <div class="card">
+      <div class="row"><h2 class="h2 grow" style="white-space:nowrap"><i data-lucide="calendar-range"></i>Monthly Report</h2><input id="month" type="month" class="inp" style="width:auto;max-width:158px;flex:none;font-size:15px;padding:9px 10px"></div>
+      <div class="g3">
+        <div class="sbox g"><p>Income</p><p id="sInc"></p></div>
+        <div class="sbox r"><p>Expense</p><p id="sExp"></p></div>
+        <div class="sbox b"><p>Net Fund</p><p id="sNet"></p></div>
+      </div>
+      <button id="pdfBtn" class="btn dark full"><i data-lucide="download"></i>Download PDF</button>
+    </div>
+
+    <div class="cols">
+      <div class="card"><h3 class="h3">Income vs Expense</h3><div class="chart sm"><canvas id="barChart"></canvas></div></div>
+      <div class="card"><h3 class="h3">Expense by Category</h3><div class="chart sm"><canvas id="pieChart"></canvas></div><p id="pieEmpty" class="empty hidden" style="padding:0">No expenses this month</p></div>
+    </div>
+
+    <div class="card plain"><h3 class="h3">Entries</h3><ul id="txList" class="list"></ul></div>
+  </section>
+
+  <section id="page-cal" class="page hidden"></section>
+  <section id="page-fest" class="page hidden"></section>
+</main>
+
+<nav class="nav"><div class="nav-in">
+  <button class="tab active" data-p="dash"><span class="pill"><i data-lucide="layout-dashboard"></i></span>Dashboard</button>
+  <button class="tab" data-p="tracker"><span class="pill"><i data-lucide="wallet"></i></span>Expenses</button>
+  <button class="tab" data-p="cal"><span class="pill"><i data-lucide="book-open"></i></span>Calendar</button>
+  <button class="tab" data-p="fest"><span class="pill"><i data-lucide="sparkles"></i></span>Optimus Fest</button>
+</div></nav>
+
+<script>
+/* ===== Login & account (self-contained: synchronous local check, optional non-blocking Supabase sync) ===== */
+(function () {
+  var KEY_CRED = 'iasu_cred2', KEY_SESS = 'iasu_sess2', DEF_U = 'admin', DEF_P = 'iasu123';
+  var mem = {cred: null, sess: null}, busyLogin = false;
+  function $(s) { return document.querySelector(s); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function errText(e) { try { return (e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : String(e)); } catch (x) { return 'Unknown error'; } }
+  function msg(el, text, kind) { if (!el) return; el.textContent = text || ''; el.className = 'msg ' + (kind || '') + (text ? '' : ' hidden'); }
+  function icons() { try { if (window.lucide) lucide.createIcons(); } catch (e) {} }
+  function notify(t) { try { if (window.toast) window.toast(t, 'ok'); } catch (e) {} }
+
+  /* simple synchronous salted hash (a login gate, not strong security) */
+  function hash(u, p) {
+    var s = 'iasu:' + String(u).trim().toLowerCase() + '\n' + String(p).trim(), out = '', seeds = [0x9e3779b9, 0x85ebca6b];
+    for (var k = 0; k < seeds.length; k++) {
+      var h1 = 0xdeadbeef ^ seeds[k], h2 = 0x41c6ce57 ^ seeds[k];
+      for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      out += ('00000000' + (h2 >>> 0).toString(16)).slice(-8) + ('00000000' + (h1 >>> 0).toString(16)).slice(-8);
+    }
+    return out;
+  }
+  var DEF_H = hash(DEF_U, DEF_P);
+
+  /* saved login = {u: username, h: hash, pend: new password still waiting to upload to Supabase} */
+  function readCred() { try { var c = JSON.parse(lsGet(KEY_CRED)); if (c && c.u && c.h) return c; } catch (e) {} return mem.cred; }
+  function writeCred(c) { mem.cred = c; lsSet(KEY_CRED, JSON.stringify(c)); }
+  function getCred() { var c = readCred(); if (!c) { c = {u: DEF_U, h: DEF_H}; writeCred(c); } return c; }
+  function getSess() { return lsGet(KEY_SESS) || mem.sess; }
+  function setSess(h) { mem.sess = h; lsSet(KEY_SESS, h); }
+  function clearSess() { mem.sess = null; try { localStorage.removeItem(KEY_SESS); } catch (e) {} }
+  function updateHint() { var h = $('#lhint'); if (h) h.classList.toggle('hidden', getCred().h !== DEF_H); }
+  function isLocked() { return document.body.classList.contains('locked'); }
+  function matches(u, p, c) { return u.toLowerCase() === String(c.u).toLowerCase() && hash(u, p) === c.h; }
+
+  function enter() { // show the app and render it immediately
+    document.body.classList.remove('locked');
+    var app = window.IASU_APP;
+    if (!app || typeof app.start !== 'function') throw new Error('App script did not load (check your internet connection for the CDN files)');
+    app.start();
+  }
+  function lock(m) {
+    clearSess(); document.body.classList.add('locked'); closeAcct();
+    try { $('#loginForm').reset(); } catch (e) {}
+    msg($('#lmsg'), m || '', 'err'); updateHint();
+    try { if (window.IASU_APP && IASU_APP.onLock) IASU_APP.onLock(); } catch (e) {}
+    icons();
+  }
+  function success(h) { setSess(h); msg($('#lmsg'), ''); $('#loginForm').reset(); enter(); }
+  function fail() { msg($('#lmsg'), 'Incorrect username or password', 'err'); $('#lp').value = ''; $('#lp').focus(); }
+
+  function doLogin() {
+    var out = $('#lmsg');
+    if (busyLogin) return;
+    try {
+      var u = $('#lu').value.trim(), p = $('#lp').value.trim();
+      if (!u || !p) { msg(out, 'Enter your username and password', 'err'); return; }
+      var c = getCred();
+      if (matches(u, p, c)) { success(c.h); return; }      // instant: local credentials
+      var app = window.IASU_APP;
+      if (!app || !app.fetchCred) { fail(); return; }
+      busyLogin = true; msg(out, 'Checking saved login…', 'ok');   // fallback: Supabase copy (3.5 s cap, never blocks the instant path)
+      var cap = new Promise(function (res) { setTimeout(function () { res(null); }, 3500); });
+      Promise.race([Promise.resolve(app.fetchCred()), cap]).then(function (r) {
+        busyLogin = false;
+        if (r && String(r.username).toLowerCase() === u.toLowerCase() && String(r.password).trim() === p) {
+          var h = hash(r.username, r.password); writeCred({u: r.username, h: h}); updateHint(); success(h);
+        } else fail();
+      }).catch(function (err) { busyLogin = false; document.body.classList.add('locked'); msg(out, 'Login error: ' + errText(err), 'err'); });
+    } catch (err) { busyLogin = false; document.body.classList.add('locked'); msg(out, 'Login error: ' + errText(err), 'err'); }
+  }
+  function resume() { // called by the app script once it is ready
+    try { var c = getCred(); updateHint(); var s = getSess(); if (s && s === c.h) enter(); }
+    catch (err) { document.body.classList.add('locked'); msg($('#lmsg'), 'Startup error: ' + errText(err), 'err'); }
+  }
+
+  /* ---- Supabase sync of credentials (app_settings, key = 'auth_credentials') ---- */
+  function pushNow(u, p, cb) {
+    if (!window.IASU_APP || !IASU_APP.pushCred) { if (cb) cb({ok: false, error: 'not ready'}); return; }
+    Promise.resolve(IASU_APP.pushCred({username: u, password: p})).then(function (r) {
+      if (r && r.ok) { var c = readCred(); if (c && c.pend && c.u === u) { delete c.pend; writeCred(c); } }
+      if (cb) cb(r);
+    }).catch(function (e) { if (cb) cb({ok: false, error: errText(e)}); });
+  }
+  function applyRemote(r) { // adopt the Supabase copy unless a local change is still waiting to upload
+    try {
+      if (!r || !r.username || !r.password) return;
+      var l = getCred(); if (l.pend) return;
+      var h = hash(r.username, r.password);
+      if (h === l.h) return;
+      writeCred({u: r.username, h: h}); updateHint();
+      if (!isLocked() && getSess() !== h) lock('Login details were changed — please sign in again');
+    } catch (e) {}
+  }
+  function syncCred() {
+    var app = window.IASU_APP; if (!app) return;
+    var c = getCred();
+    if (c.pend) pushNow(c.u, c.pend, null);
+    else Promise.resolve(app.fetchCred()).then(function (r) { if (r) applyRemote(r); }).catch(function () {});
+  }
+
+  function openAcct() {
+    var c = getCred();
+    $('#who').textContent = c.u; $('#acctForm').reset(); $('#au').value = c.u; msg($('#amsg'), '');
+    $('#acctModal').classList.add('open'); icons();
+  }
+  function closeAcct() { var m = $('#acctModal'); if (m) m.classList.remove('open'); }
+  function saveAcct() {
+    var m = $('#amsg');
+    try {
+      var cur = getCred(), p0 = $('#ap0').value.trim(), u = $('#au').value.trim(), p1 = $('#ap1').value.trim(), p2 = $('#ap2').value.trim();
+      if (!p0) return msg(m, 'Enter your current password', 'err');
+      if (hash(cur.u, p0) !== cur.h) return msg(m, 'Current password is incorrect', 'err');
+      if (!u) return msg(m, 'New username cannot be empty', 'err');
+      if (!p1) return msg(m, 'New password cannot be empty', 'err');
+      if (p1 !== p2) return msg(m, 'New passwords do not match', 'err');
+      var next = {u: u, h: hash(u, p1), pend: p1};
+      writeCred(next); setSess(next.h);                       // active immediately: memory + LocalStorage
+      $('#who').textContent = u; updateHint();
+      msg(m, 'Credentials saved ✓ — syncing to Supabase…', 'ok'); notify('Credentials updated');
+      pushNow(u, p1, function (r) {
+        if ($('#acctModal').classList.contains('open'))
+          msg($('#amsg'), r && r.ok ? 'Credentials saved and synced to Supabase ✓' : 'Saved on this device ✓ (Supabase sync unavailable' + (r && r.error ? ': ' + r.error : '') + ')', 'ok');
+      });
+      setTimeout(function () { closeAcct(); try { $('#acctForm').reset(); } catch (e) {} }, 1800);
+    } catch (err) { msg(m, 'Save error: ' + errText(err), 'err'); }
+  }
+
+  /* wiring: button click AND form submit both act; every handler prevents the page reload */
+  $('#loginBtn').addEventListener('click', function (e) { e.preventDefault(); doLogin(); });
+  $('#loginForm').addEventListener('submit', function (e) { e.preventDefault(); doLogin(); });
+  $('#acctSave').addEventListener('click', function (e) { e.preventDefault(); saveAcct(); });
+  $('#acctForm').addEventListener('submit', function (e) { e.preventDefault(); saveAcct(); });
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-ac]') : null; if (!b) return;
+    var a = b.getAttribute('data-ac');
+    try {
+      if (a === 'open') openAcct();
+      else if (a === 'close') closeAcct();
+      else if (a === 'bg') { if (e.target === b) closeAcct(); }
+      else if (a === 'logout') lock();
+      else if (a === 'eye') {
+        var i = $('#lp'), show = i.type === 'password'; i.type = show ? 'text' : 'password';
+        b.innerHTML = '<i data-lucide="' + (show ? 'eye-off' : 'eye') + '"></i>'; icons();
+      }
+    } catch (err) { msg($('#lmsg'), 'Error: ' + errText(err), 'err'); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAcct(); });
+  window.addEventListener('error', function (ev) { if (isLocked()) msg($('#lmsg'), 'Error: ' + (ev && ev.message ? ev.message : 'unknown'), 'err'); });
+  window.addEventListener('unhandledrejection', function (ev) { if (isLocked()) msg($('#lmsg'), 'Error: ' + errText(ev && ev.reason), 'err'); });
+
+  window.IASU_AUTH = {resume: resume, syncCred: syncCred, applyRemote: applyRemote, lock: lock, getCred: getCred};
+  updateHint(); icons();
+})();
+</script>
+
+<script>
+/* ---------- Config & helpers ---------- */
+const CFG = {
+  url: 'https://xczxytkvadyokltcocbc.supabase.co',
+  keys: ['sb_publishable_nwmC05S91nH1w6mhpr3a0g_76aFNu9I', 'Sb_publishable_nwmC05S91nH1w6mhpr3a0g_76aFNu9I'] // second = exact spelling as supplied
+};
+const DEFAULT_CATS = ['Food', 'Petrol / Fuel'];
+const DEF_USER = 'admin', DEF_PASS = 'iasu123';
+const $ = s => document.querySelector(s);
+const icons = () => window.lucide && lucide.createIcons();
+const fmt = n => '₹' + Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0'), now = new Date();
+const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const sumBy = (a, type) => a.filter(t => t.type === type).reduce((s, t) => s + t.amount, 0);
+const isCommittee = s => !s || s === 'Committee';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const withTimeout = (p, ms = 4000) => Promise.race([p, new Promise(r => setTimeout(() => r({error: new Error('timeout')}), ms))]);
+const setMsg = (el, text, kind) => { el.textContent = text || ''; el.className = 'msg ' + (kind || '') + (text ? '' : ' hidden'); };
+
+let toastT;
+function toast(msg, kind) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const el = document.createElement('div'); el.className = 'toast ' + (kind || ''); el.textContent = msg;
+  document.body.appendChild(el); clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 3500);
+}
+
+/* ---------- Supabase REST (plain fetch, plain-object headers) + LocalStorage cache & offline outbox ---------- */
+let keyIdx = 0;
+const apiKey = () => CFG.keys[keyIdx];
+const enc = encodeURIComponent;
+const lsRead = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const lsWrite = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const RAW = {categories: [], batches: [], transactions: []};
+const S = {cats: [...DEFAULT_CATS], batches: [], tx: []};
+let OUT = lsRead('iasu_outbox2', []);   // changes made offline, uploaded when the connection returns
+let defaultsChecked = false, loggedIn = false;
+
+const api = {
+  async req(method, path, body, o = {}) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), o.timeout || 10000);
+      try {
+        const headers = {'apikey': apiKey(), 'Content-Type': 'application/json', 'Accept': 'application/json'};
+        if (apiKey().indexOf('eyJ') === 0) headers['Authorization'] = 'Bearer ' + apiKey();
+        if (o.prefer) headers['Prefer'] = o.prefer;
+        const res = await fetch(CFG.url + '/rest/v1/' + path, {method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctrl.signal});
+        const text = await res.text(); let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) {}
+        if (!res.ok) {
+          const err = new Error((data && (data.message || data.error_description || data.hint)) || ('HTTP ' + res.status));
+          err.status = res.status; err.code = data && data.code;
+          if (attempt === 0 && keyIdx === 0 && (res.status === 401 || /api key|jwt/i.test(err.message))) { keyIdx = 1; continue; } // try the other key spelling
+          throw err;
+        }
+        return data;
+      } catch (e) {
+        if (e.status) throw e;
+        const err = new Error(e.name === 'AbortError' ? 'Request timed out' : 'Network unavailable'); err.net = true; throw err;
+      } finally { clearTimeout(timer); }
+    }
+  },
+  get: (path, o) => api.req('GET', path, undefined, o),
+  post: (path, body, o) => api.req('POST', path, body, Object.assign({prefer: 'return=minimal'}, o)),
+  del: path => api.req('DELETE', path, undefined, {prefer: 'return=representation'})
+};
+
+function derive() {
+  let names = RAW.categories.map(x => x.name).filter(Boolean);
+  names = [...DEFAULT_CATS, ...names.filter(n => !DEFAULT_CATS.some(d => d.toLowerCase() === n.toLowerCase()))];
+  S.cats = [...new Map(names.map(n => [n.toLowerCase(), n])).values()];
+  S.batches = RAW.batches.slice();
+  S.tx = RAW.transactions.map(r => ({...r, amount: Number(r.amount) || 0, date: String(r.date || '').slice(0, 10)}))
+    .sort((a, b) => b.date.localeCompare(a.date) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+}
+const saveCache = () => lsWrite('iasu_cache2', RAW);
+function loadCache() {
+  const c = lsRead('iasu_cache2', null);
+  if (c) Object.keys(RAW).forEach(k => { RAW[k] = Array.isArray(c[k]) ? c[k] : []; });
+  derive();
+}
+async function fetchAll(table, order) {
+  let out = [], off = 0;
+  for (;;) {
+    const rows = await api.get(`${table}?select=*&order=${order}&limit=1000&offset=${off}`) || [];
+    out = out.concat(rows);
+    if (rows.length < 1000) return out;
+    off += 1000;
+  }
+}
+const saveOut = () => lsWrite('iasu_outbox2', OUT);
+function applyOutbox() { // re-apply changes that have not reached Supabase yet
+  OUT.forEach(it => {
+    if (it.op === 'ins') RAW[it.table].push({...it.row, id: it.tmp, created_at: it.at});
+    else RAW[it.table] = RAW[it.table].filter(r => String(r.id) !== String(it.id));
+  });
+}
+async function flushOutbox() {
+  while (OUT.length) {
+    const it = OUT[0];
+    try {
+      if (it.op === 'ins') await api.post(it.table, it.row);
+      else await api.del(`${it.table}?id=eq.${enc(it.id)}`);
+    } catch (e) {
+      if (e.net) throw e;
+      toast('Skipped an offline change: ' + e.message, 'err'); // rejected by the server — drop it so the queue never gets stuck
+    }
+    OUT.shift(); saveOut();
+  }
+}
+function queue(it) { // network is down: apply locally now, upload later
+  OUT.push(it); saveOut();
+  if (it.op === 'ins') RAW[it.table].push({...it.row, id: it.tmp, created_at: it.at});
+  else RAW[it.table] = RAW[it.table].filter(r => String(r.id) !== String(it.id));
+  derive(); saveCache();
+}
+async function dbInsert(table, row) {
+  try { await api.post(table, row); }
+  catch (e) { if (!e.net) throw e; queue({op: 'ins', table, row, tmp: 'local-' + uid(), at: new Date().toISOString()}); }
+}
+async function dbDelete(table, id) {
+  if (String(id).indexOf('local-') === 0) { // never uploaded: just forget it
+    OUT = OUT.filter(o => o.tmp !== id); saveOut();
+    RAW[table] = RAW[table].filter(r => String(r.id) !== String(id)); derive(); saveCache(); return;
+  }
+  try {
+    const rows = await api.del(`${table}?id=eq.${enc(id)}`);
+    if (!rows || !rows.length) throw new Error('Not deleted — check the delete policy on ' + table);
+  } catch (e) { if (!e.net) throw e; queue({op: 'del', table, id}); }
+}
+
+async function loadAll() {
+  const dot = $('#dot'); dot.className = 'dot load';
+  try {
+    await flushOutbox();
+    const [c, b, t] = await Promise.all([fetchAll('categories', 'id.asc'), fetchAll('batches', 'id.asc'), fetchAll('transactions', 'date.desc,id.desc')]);
+    RAW.categories = c; RAW.batches = b; RAW.transactions = t;
+    applyOutbox();
+    const names = c.map(x => x.name).filter(Boolean);
+    const missing = DEFAULT_CATS.filter(d => !names.some(n => n.toLowerCase() === d.toLowerCase()));
+    if (missing.length && !defaultsChecked) { try { await api.post('categories', missing.map(name => ({name}))); } catch (e) {} }
+    defaultsChecked = true;
+    derive(); saveCache(); dot.className = 'dot ok'; showBanner('');
+    return true;
+  } catch (e) {
+    dot.className = e.net ? 'dot' : 'dot bad'; derive();
+    showBanner(e.net ? '' : 'Supabase error: ' + e.message + (/permission|policy|row-level/i.test(e.message) ? ' — check the table policies for the anon key.' : ''));
+    return false;
+  }
+}
+function showBanner(msg) { const b = $('#banner'); b.textContent = msg; b.classList.toggle('hidden', !msg); }
+async function refresh() { if (!loggedIn) return; await loadAll(); render(); }
+
+async function mutate(fn, okMsg) {
+  try {
+    await fn();
+    const online = await loadAll(); render();
+    if (okMsg && online) toast(okMsg, 'ok');
+    return true;
+  } catch (e) { toast(e.message || 'Something went wrong', 'err'); return false; }
+}
+async function busy(form, fn) {
+  const btn = form.querySelector('button:not([type=button])'); btn.disabled = true;
+  try { return await fn(); } finally { btn.disabled = false; }
+}
+const insertTx = row => () => dbInsert('transactions', row);
+const delTxRow = id => () => dbDelete('transactions', id);
+
+/* ---------- Hooks used by the login script (credentials live in app_settings, key 'auth_credentials') ---------- */
+window.IASU_APP = {
+  start() { loggedIn = true; window.scrollTo(0, 0); loadCache(); try { go('dash'); } catch (e) { console.error(e); } refresh(); },
+  onLock() { loggedIn = false; Object.keys(RAW).forEach(k => { RAW[k] = []; }); derive(); },
+  async pushCred(c) {
+    try {
+      await api.post('app_settings?on_conflict=key', {key: 'auth_credentials', value: JSON.stringify({username: c.username, password: c.password})},
+        {prefer: 'resolution=merge-duplicates,return=minimal', timeout: 6000});
+      return {ok: true};
+    } catch (e) { return {ok: false, error: e.message}; }
+  },
+  async fetchCred() {
+    try {
+      const rows = await api.get('app_settings?key=eq.auth_credentials&select=value', {timeout: 4000});
+      let v = rows && rows[0] && rows[0].value;
+      if (typeof v === 'string') v = JSON.parse(v);
+      if (typeof v === 'string') v = JSON.parse(v);
+      return v && v.username && v.password ? {username: String(v.username), password: String(v.password)} : null;
+    } catch (e) { return null; }
+  }
+};
+
+/* ---------- Modules ---------- */
+const MODS = {
+  tracker: {db: 'expense_tracker', name: 'Expense Tracker', icon: 'wallet', tone: 'teal'},
+  cal: {db: 'calendar', name: 'Calendar', icon: 'book-open', tone: 'indigo'},
+  fest: {db: 'optimus', name: 'Optimus Fest', icon: 'sparkles', tone: 'amber'}
+};
+const modOf = db => Object.keys(MODS).find(k => MODS[k].db === db);
+const txOf = k => S.tx.filter(t => t.module === MODS[k].db);
+const batchesOf = k => S.batches.filter(b => b.module === MODS[k].db);
+function stats(k) {
+  const tx = txOf(k), inc = sumBy(tx, 'income'), ex = sumBy(tx, 'expense');
+  const cm = tx.filter(t => t.type === 'income' && isCommittee(t.source)).reduce((s, t) => s + t.amount, 0);
+  return {inc, ex, net: inc - ex, cm, bc: inc - cm};
+}
+function rowHTML(t, o = {}) {
+  const k = modOf(t.module), inc = t.type === 'income';
+  const label = k === 'tracker' ? (t.category || 'Uncategorised') : inc ? (t.source || 'Committee') : 'Expense';
+  return `<li>
+    <div class="ico ${inc ? 'in' : 'out'}"><i data-lucide="${inc ? 'arrow-down-left' : 'arrow-up-right'}"></i></div>
+    <div class="grow"><p class="t1">${esc(label)}${t.note ? ' <span>· ' + esc(t.note) + '</span>' : ''}</p>
+    <p class="t2">${o.mod && k ? '<b>' + MODS[k].name + '</b> · ' : ''}${t.date}</p></div>
+    <p class="amt ${inc ? 'pos' : 'neg'}">${inc ? '+' : '−'}${fmt(t.amount)}</p>
+    ${o.del ? `<button class="ibtn" data-a="dtx" data-id="${esc(t.id)}" aria-label="Delete"><i data-lucide="trash-2"></i></button>` : ''}</li>`;
+}
+
+/* ---------- Navigation & render ---------- */
+const titles = {dash: 'Dashboard', tracker: 'Expenses', cal: 'Calendar', fest: 'Optimus Fest'};
+let cur = 'dash';
+function go(p) {
+  cur = p;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.p === p));
+  Object.keys(titles).forEach(k => {
+    const el = $('#page-' + k); el.classList.toggle('hidden', k !== p);
+    if (k === p) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+  });
+  $('#pageTitle').textContent = titles[p];
+  window.scrollTo(0, 0); render();
+}
+const modRenders = [];
+function render() {
+  const safe = f => { try { f(); } catch (e) { console.error(e); } };
+  safe(renderCats); modRenders.forEach(safe);
+  if (cur === 'dash') safe(renderDash);
+  if (cur === 'tracker') safe(renderTracker);
+  safe(icons);
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => go(b.dataset.p));
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, id = b.dataset.id;
+  if (a === 'go') go(id);
+  else if (a === 'dtx' && confirm('Delete this entry?')) await mutate(delTxRow(id), 'Deleted');
+  else if (a === 'dbatch' && confirm('Remove this batch? Its transactions stay in the list.')) await mutate(() => dbDelete('batches', id), 'Batch removed');
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+/* ---------- Dashboard ---------- */
+let dChart;
+function renderDash() {
+  const st = {tracker: stats('tracker'), cal: stats('cal'), fest: stats('fest')};
+  const inc = st.tracker.inc + st.cal.inc + st.fest.inc, ex = st.tracker.ex + st.cal.ex + st.fest.ex;
+  $('#d-net').textContent = fmt(inc - ex); $('#d-inc').textContent = fmt(inc); $('#d-exp').textContent = fmt(ex);
+  $('#d-mods').innerHTML = Object.keys(MODS).map(k => `
+    <button class="card" data-a="go" data-id="${k}">
+      <div class="mod-head"><div class="mod-ico tone-${MODS[k].tone}"><i data-lucide="${MODS[k].icon}"></i></div><span class="grow">${MODS[k].name}</span><i data-lucide="chevron-right" class="mut"></i></div>
+      <div class="g3">
+        <div><span class="lbl">Income</span><p class="amt pos">${fmt(st[k].inc)}</p></div>
+        <div><span class="lbl">Expense</span><p class="amt neg">${fmt(st[k].ex)}</p></div>
+        <div><span class="lbl">Balance</span><p class="amt">${fmt(st[k].net)}</p></div>
+      </div></button>`).join('');
+  if (dChart) dChart.destroy();
+  const ks = ['tracker', 'cal', 'fest'];
+  dChart = new Chart($('#dChart'), {type: 'bar',
+    data: {labels: ks.map(k => MODS[k].name), datasets: [
+      {label: 'Income', data: ks.map(k => st[k].inc), backgroundColor: '#10b981', borderRadius: 8},
+      {label: 'Expense', data: ks.map(k => st[k].ex), backgroundColor: '#f43f5e', borderRadius: 8}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {position: 'bottom', labels: {boxWidth: 10, font: {size: 11}}}}, scales: {y: {beginAtZero: true, grid: {color: '#f1f5f9'}}, x: {grid: {display: false}}}}});
+  const recent = S.tx.slice(0, 5);
+  $('#d-recent').innerHTML = recent.length ? recent.map(t => rowHTML(t, {mod: true})).join('') : '<p class="empty">No transactions yet</p>';
+}
+
+/* ---------- Expense Tracker ---------- */
+$('#txDate').value = todayStr; $('#month').value = todayStr.slice(0, 7);
+let bar, pie;
+function renderCats() {
+  const sel = $('#txCat'), c = sel.value;
+  sel.innerHTML = S.cats.map(n => `<option>${esc(n)}</option>`).join('');
+  if (S.cats.includes(c)) sel.value = c;
+}
+$('#addCat').onclick = async () => {
+  const v = $('#newCat').value.trim(); if (!v) return;
+  if (!S.cats.find(c => c.toLowerCase() === v.toLowerCase())) { const ok = await mutate(() => dbInsert('categories', {name: v}), 'Category added'); if (!ok) return; }
+  $('#txCat').value = S.cats.find(c => c.toLowerCase() === v.toLowerCase()) || v; $('#newCat').value = '';
+};
+$('#txForm').onsubmit = e => {
+  e.preventDefault();
+  const amount = parseFloat($('#txAmount').value); if (!(amount > 0)) return;
+  busy(e.target, async () => {
+    const row = {module: 'expense_tracker', type: $('#txType').value, amount, category: $('#txCat').value, source: null, date: $('#txDate').value, note: $('#txNote').value.trim() || null};
+    if (await mutate(insertTx(row), 'Entry saved')) {
+      $('#txAmount').value = ''; $('#txNote').value = '';
+      if (row.date) $('#month').value = row.date.slice(0, 7);
+      render();
+    }
+  });
+};
+$('#month').onchange = renderTracker;
+const monthTx = () => txOf('tracker').filter(t => t.date.startsWith($('#month').value));
+
+function renderTracker() {
+  const list = monthTx(), inc = sumBy(list, 'income'), exp = sumBy(list, 'expense');
+  $('#sInc').textContent = fmt(inc); $('#sExp').textContent = fmt(exp); $('#sNet').textContent = fmt(inc - exp);
+  $('#txList').innerHTML = list.length ? list.map(t => rowHTML(t, {del: true})).join('') : '<p class="empty">No entries this month</p>';
+  if (bar) bar.destroy(); if (pie) pie.destroy();
+  bar = new Chart($('#barChart'), {type: 'bar',
+    data: {labels: ['Income', 'Expense', 'Net'], datasets: [{data: [inc, exp, inc - exp], backgroundColor: ['#10b981', '#f43f5e', '#0ea5e9'], borderRadius: 8}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {display: false}}, scales: {y: {grid: {color: '#f1f5f9'}}, x: {grid: {display: false}}}}});
+  const cats = {};
+  list.filter(t => t.type === 'expense').forEach(t => { const c = t.category || 'Uncategorised'; cats[c] = (cats[c] || 0) + t.amount; });
+  const keys = Object.keys(cats);
+  $('#pieEmpty').classList.toggle('hidden', keys.length > 0);
+  pie = new Chart($('#pieChart'), {type: 'doughnut',
+    data: {labels: keys, datasets: [{data: keys.map(k => cats[k]), backgroundColor: ['#0f766e', '#f59e0b', '#6366f1', '#ec4899', '#84cc16', '#06b6d4', '#f97316', '#8b5cf6'], borderWidth: 2, borderColor: '#fff'}]},
+    options: {maintainAspectRatio: false, cutout: '65%', plugins: {legend: {position: 'bottom', labels: {boxWidth: 10, font: {size: 10}}}}}});
+}
+
+$('#pdfBtn').onclick = () => {
+  const {jsPDF} = window.jspdf, doc = new jsPDF(), list = monthTx();
+  const inc = sumBy(list, 'income'), exp = sumBy(list, 'expense');
+  const rs = n => 'Rs. ' + Number(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const mName = new Date($('#month').value + '-01').toLocaleString('en-US', {month: 'long', year: 'numeric'});
+  doc.setFillColor(15, 23, 42); doc.rect(0, 0, 210, 28, 'F');
+  doc.setTextColor(255); doc.setFontSize(18); doc.text('IASU ACCOUNTS', 14, 13);
+  doc.setFontSize(10); doc.text('Expense Tracker - Monthly Report: ' + mName, 14, 21);
+  doc.setTextColor(30); let y = 40; doc.setFontSize(11);
+  doc.text('Total Income: ' + rs(inc), 14, y); y += 6;
+  doc.text('Total Expense: ' + rs(exp), 14, y); y += 6;
+  doc.setFont(undefined, 'bold'); doc.text('Net Fund: ' + rs(inc - exp), 14, y); y += 10;
+  const cats = {};
+  list.filter(t => t.type === 'expense').forEach(t => { const c = t.category || 'Uncategorised'; cats[c] = (cats[c] || 0) + t.amount; });
+  doc.text('Expense by Category', 14, y); y += 6; doc.setFont(undefined, 'normal');
+  if (!Object.keys(cats).length) { doc.text('-', 14, y); y += 6; }
+  Object.entries(cats).forEach(([k, v]) => { doc.text(k, 14, y); doc.text(rs(v), 196, y, {align: 'right'}); y += 6; });
+  y += 4; doc.setFont(undefined, 'bold');
+  doc.text('Date', 14, y); doc.text('Type', 44, y); doc.text('Category / Note', 70, y); doc.text('Amount', 196, y, {align: 'right'});
+  doc.line(14, y + 2, 196, y + 2); y += 8; doc.setFont(undefined, 'normal');
+  list.slice().reverse().forEach(t => {
+    if (y > 280) { doc.addPage(); y = 20; }
+    doc.text(t.date, 14, y); doc.text(t.type, 44, y);
+    doc.text(((t.category || '') + (t.note ? ' - ' + t.note : '')).slice(0, 55), 70, y);
+    doc.text((t.type === 'income' ? '+' : '-') + rs(t.amount), 196, y, {align: 'right'}); y += 6;
+  });
+  doc.save(`IASU-Accounts-${$('#month').value}.pdf`);
+};
+
+/* ---------- Calendar & Optimus Fest ---------- */
+function buildModule(key, name) {
+  const db = MODS[key].db, id = s => `#${key}-${s}`;
+  const stat = (i, label, color, icon) => `<div class="card sm stat"><div class="l"><i data-lucide="${icon}"></i><span class="lbl">${label}</span></div><p id="${key}-${i}" class="v ${color}"></p></div>`;
+  $('#page-' + key).innerHTML = `
+    <div class="g2">
+      ${stat('sb', 'Batch Collections', 'teal', 'users')}
+      ${stat('sc', 'Committee Income', 'indigo', 'building-2')}
+      ${stat('se', name + ' Expenses', 'neg', 'receipt')}
+      ${stat('sn', 'Net ' + name + ' Balance', '', 'scale')}
+    </div>
+    <div class="card">
+      <h2 class="h2"><i data-lucide="users"></i>${name} Batches</h2>
+      <form id="${key}-bf" class="row">
+        <input id="${key}-bn" class="inp" placeholder="Batch name" required>
+        <input id="${key}-ba" type="number" step="0.01" min="0" class="inp" style="width:124px;flex:none" placeholder="Amount">
+        <button class="btn" aria-label="Add batch"><i data-lucide="plus"></i></button>
+      </form>
+      <ul id="${key}-bl" class="list"></ul>
+    </div>
+    <form id="${key}-ef" class="card">
+      <h2 class="h2"><i data-lucide="plus-circle"></i>Add Entry</h2>
+      <div class="g2">
+        <select id="${key}-et" class="inp"><option value="income">Income</option><option value="expense">Expense</option></select>
+        <input id="${key}-ea" type="number" step="0.01" min="0.01" class="inp" placeholder="Amount" required>
+      </div>
+      <div id="${key}-srcw" class="fld"><label class="lbl">Source</label><select id="${key}-es" class="inp"></select></div>
+      <div class="g2">
+        <input id="${key}-ed" type="date" class="inp" value="${todayStr}" required>
+        <input id="${key}-en" class="inp" placeholder="Note">
+      </div>
+      <button class="btn full">Save</button>
+    </form>
+    <div class="card plain"><h3 class="h3">${name} Transactions</h3><ul id="${key}-el" class="list"></ul></div>`;
+
+  const draw = () => {
+    const st = stats(key), tx = txOf(key), bs = batchesOf(key);
+    $(id('sb')).textContent = fmt(st.bc); $(id('sc')).textContent = fmt(st.cm);
+    $(id('se')).textContent = fmt(st.ex); $(id('sn')).textContent = fmt(st.net);
+    $(id('bl')).innerHTML = bs.length ? bs.map(b => {
+      const total = tx.filter(t => t.type === 'income' && t.source === b.name).reduce((s, t) => s + t.amount, 0);
+      return `<li><div class="ico bt">${esc(b.name.trim().charAt(0).toUpperCase())}</div>
+        <div class="grow"><p class="t1">${esc(b.name)}</p><p class="t2">Collected</p></div>
+        <p class="amt teal">${fmt(total)}</p>
+        <button class="ibtn" data-a="dbatch" data-id="${esc(b.id)}" aria-label="Delete batch"><i data-lucide="trash-2"></i></button></li>`;
+    }).join('') : '<p class="empty">No batches yet — add one above</p>';
+    const sel = $(id('es')), c = sel.value;
+    sel.innerHTML = '<option value="Committee">Committee</option>' + bs.map(b => `<option value="${esc(b.name)}">${esc(b.name)}</option>`).join('');
+    if ([...sel.options].some(o => o.value === c)) sel.value = c;
+    $(id('el')).innerHTML = tx.length ? tx.map(t => rowHTML(t, {del: true})).join('') : '<p class="empty">No transactions yet</p>';
+  };
+  modRenders.push(draw);
+
+  const toggle = () => $(id('srcw')).classList.toggle('hidden', $(id('et')).value !== 'income');
+  $(id('et')).onchange = toggle; toggle();
+
+  $(id('bf')).onsubmit = e => {
+    e.preventDefault();
+    const nm = $(id('bn')).value.trim(), amt = parseFloat($(id('ba')).value) || 0;
+    if (!nm) return;
+    if (batchesOf(key).some(b => b.name.toLowerCase() === nm.toLowerCase())) return toast('That batch already exists', 'err');
+    busy(e.target, async () => {
+      const ok = await mutate(async () => {
+        await dbInsert('batches', {module: db, name: nm});
+        if (amt > 0) await dbInsert('transactions', {module: db, type: 'income', amount: amt, category: null, source: nm, date: todayStr, note: null});
+      }, 'Batch added');
+      if (ok) e.target.reset();
+    });
+  };
+  $(id('ef')).onsubmit = e => {
+    e.preventDefault();
+    const type = $(id('et')).value, amount = parseFloat($(id('ea')).value); if (!(amount > 0)) return;
+    busy(e.target, async () => {
+      const row = {module: db, type, amount, category: null, source: type === 'income' ? $(id('es')).value : null, date: $(id('ed')).value, note: $(id('en')).value.trim() || null};
+      if (await mutate(insertTx(row), 'Saved')) { $(id('ea')).value = ''; $(id('en')).value = ''; }
+    });
+  };
+}
+
+buildModule('cal', 'Calendar');
+buildModule('fest', 'Fest');
+
+/* ---------- Boot ---------- */
+(function boot() {
+  try { icons(); } catch (e) {}
+  try { IASU_AUTH.resume(); } catch (e) { console.error(e); }
+  try { IASU_AUTH.syncCred(); } catch (e) {}
+  window.addEventListener('online', () => { refresh(); });
+})();
+</script>
+</body>
+</html>
